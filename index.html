@@ -232,6 +232,66 @@
         });
       };
     });
-  </script>
+//  Paylaş Butonu
+const publishBtn = document.getElementById("btn-publish");
+const uploadFileInput = document.getElementById("upload-file");
+const uploadCaptionInput = document.getElementById("upload-caption");
+
+if (publishBtn) {
+  publishBtn.onclick = async () => {
+    const file = uploadFileInput?.files?.[0];
+    const caption = uploadCaptionInput?.value.trim() || "";
+
+    if (!file && !caption) {
+      alert("Lütfen bir fotoğraf/video seçin veya açıklama yazın.");
+      return;
+    }
+
+    publishBtn.disabled = true;
+    publishBtn.textContent = "Paylaşılıyor...";
+
+    try {
+      let mediaUrl = "";
+
+      if (file && supabaseClient) {
+        const fileExt = file.name.split(".").pop();
+        const filePath = `${Date.now()}.${fileExt}`;
+
+        const { error: uploadError } = await supabaseClient.storage
+          .from("posts") // Storage bucket adınız
+          .upload(filePath, file);
+
+        if (uploadError) throw uploadError;
+
+        const { data: urlData } = supabaseClient.storage
+          .from("posts")
+          .getPublicUrl(filePath);
+
+        mediaUrl = urlData?.publicUrl || "";
+      }
+
+      if (supabaseClient) {
+        const { error: insertError } = await supabaseClient
+          .from("posts") // Veritabanı tablo adınız
+          .insert({
+            caption,
+            media_url: mediaUrl
+          });
+
+        if (insertError) throw insertError;
+      }
+
+      if (uploadFileInput) uploadFileInput.value = "";
+      if (uploadCaptionInput) uploadCaptionInput.value = "";
+      alert("Paylaşım eklendi!");
+    } catch (err) {
+      console.error(err);
+      alert("Paylaşım hatası: " + (err.message || err));
+    } finally {
+      publishBtn.disabled = false;
+      publishBtn.textContent = "Paylaş";
+    }
+  };
+}
 </body>
 </html>
