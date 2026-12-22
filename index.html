@@ -258,7 +258,7 @@ if (publishBtn) {
         const filePath = `${Date.now()}.${fileExt}`;
 
         const { error: uploadError } = await supabaseClient.storage
-          .from("posts") // Storage bucket adınız
+          .from("posts")
           .upload(filePath, file);
 
         if (uploadError) throw uploadError;
@@ -272,7 +272,7 @@ if (publishBtn) {
 
       if (supabaseClient) {
         const { error: insertError } = await supabaseClient
-          .from("posts") // Veritabanı tablo adınız
+          .from("posts")
           .insert({
             caption,
             media_url: mediaUrl
@@ -293,5 +293,6 @@ if (publishBtn) {
     }
   };
 }
+</script>
 </body>
 </html>
