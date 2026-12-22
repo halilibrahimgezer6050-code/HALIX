@@ -147,7 +147,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     // 1. Supabase bağlantısını buraya gir (şu an boşsa yerel test modu çalışır)
-    const SUPABASE_URL: "[https://wjdtbildnxsntygisiur.supabase.co](https://wjdtbildnxsntygisiur.supabase.co)"
+    const SUPABASE_URL: "https://wjdtbildnxsntygisiur.supabase.co](https://wjdtbildnxsntygisiur.supabase.co)"
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndqZHRiaWxkbnhzbnR5Z2lzaXVyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4OTU2MDYsImV4cCI6MjExMzQ3MTYwNn0.z9c4gtUFasSRusRexUxT6aA-Fn81ETChBzc6A4ldjtQ"
     const supabaseClient = (SUPABASE_URL && SUPABASE_ANON_KEY)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -158,6 +158,23 @@
     const appScreen = document.getElementById("app-screen");
     const authMsg = document.getElementById("auth-msg");
 
+const authSubtitle = document.getElementById("auth-subtitle");
+const switchText = document.getElementById("switch-text");
+const switchBtn = document.getElementById("switch-btn");
+const authSubmit = document.getElementById("auth-submit");
+
+switchBtn.onclick = () => {
+  isRegister = !isRegister;
+  authSubtitle.textContent = isRegister
+    ? "Yeni hesap oluştur"
+    : "Hesabına kullanıcı adıyla gir";
+  authSubmit.textContent = isRegister ? "Kayıt Ol" : "Giriş Yap";
+  switchText.textContent = isRegister
+    ? "Zaten hesabın var mı?"
+    : "Hesabın yok mu?";
+  switchBtn.textContent = isRegister ? "Giriş Yap" : "Kayıt Ol";
+  authMsg.textContent = "";
+};
     // Giriş / Kayıt modu değiştirme
     document.getElementById("switch-btn").onclick = () => {
       isRegister = !isRegister;
