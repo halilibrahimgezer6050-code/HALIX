@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HALIX</title>
+  <style>
+    :root {
+      --bg: #0b0b0f;
+      --card: #15151c;
+      --border: #262633;
+      --text: #f5f5f7;
+      --muted: #9a9aa6;
+      --accent: #ffffff;
+      --accent-text: #0b0b0f;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
+    .app { width: 100%; max-width: 480px; background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+
+    /* Header */
+    header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--bg); z-index: 10; }
+    .logo { font-size: 20px; font-weight: 800; letter-spacing: 1px; }
+    .btn-sm { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+
+    /* Auth Screen */
+    .auth-box { padding: 32px 20px; margin: auto 0; }
+    .auth-box h1 { font-size: 32px; letter-spacing: 2px; text-align: center; margin-bottom: 6px; }
+    .auth-box p { color: var(--muted); text-align: center; font-size: 14px; margin-bottom: 24px; }
+    input { width: 100%; padding: 12px 14px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 15px; outline: none; }
+    input:focus { border-color: var(--text); }
+    .btn-primary { width: 100%; padding: 12px; border-radius: 10px; border: none; background: var(--accent); color: var(--accent-text); font-weight: 700; font-size: 15px; cursor: pointer; }
+    .switch-auth { text-align: center; margin-top: 16px; font-size: 14px; color: var(--muted); }
+    .switch-auth button { background: none; border: none; color: var(--text); font-weight: 700; cursor: pointer; text-decoration: underline; }
+    .msg { margin-top: 12px; font-size: 13px; text-align: center; color: #ff6b6b; }
+
+    /* Main Content */
+    main { flex: 1; padding-bottom: 72px; overflow-y: auto; }
+    .hidden { display: none !important; }
+
+    /* Stories */
+    .stories { display: flex; gap: 12px; padding: 12px 16px; overflow-x: auto; border-bottom: 1px solid var(--border); }
+    .story { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 64px; font-size: 12px; color: var(--muted); }
+    .story-ring { width: 60px; height: 60px; border-radius: 50%; border: 2px solid var(--text); display: flex; align-items: center; justify-content: center; font-weight: 700; background: var(--card); color: var(--text); }
+
+    /* Feed Card */
+    .post { border-bottom: 1px solid var(--border); padding: 14px 16px; }
+    .post-header { font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+    .post-media { width: 100%; aspect-ratio: 4/5; background: var(--card); border: 1px solid var(--border); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; margin-bottom: 10px; }
+    .post-actions { display: flex; gap: 14px; font-size: 14px; margin-bottom: 6px; }
+    .post-caption { font-size: 14px; color: var(--text); }
+
+    /* Messages */
+    .chat-list { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .chat-item { background: var(--card); border: 1px solid var(--border); padding: 12px 14px; border-radius: 12px; }
+    .chat-item strong { display: block; margin-bottom: 4px; }
+    .chat-item span { font-size: 13px; color: var(--muted); }
+
+    /* Bottom Nav */
+    nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; background: var(--bg); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 12px 0; }
+    nav button { background: none; border: none; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
+    nav button.active { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- GİRİŞ / KAYIT EKRANI -->
+    <section id="auth-screen" class="auth-box">
+      <h1>HALIX</h1>
+      <p id="auth-subtitle">Hesabına kullanıcı adı ve şifre ile giriş yap</p>
+      <input id="username" type="text" placeholder="Kullanıcı adı (ör: halil)" autocomplete="username" />
+      <input id="password" type="password" placeholder="Şifre" autocomplete="current-password" />
+      <button id="auth-submit" class="btn-primary">Giriş Yap</button>
+      <div class="switch-auth">
+        <span id="switch-text">Hesabın yok mu?</span>
+        <button id="switch-btn">Kayıt Ol</button>
+      </div>
+      <div id="auth-msg" class="msg"></div>
+    </section>
+
+    <!-- ANA UYGULAMA EKRANI -->
+    <section id="app-screen" class="hidden" style="display:flex; flex-direction:column; flex:1;">
+      <header>
+        <div class="logo">HALIX</div>
+        <button id="logout-btn" class="btn-sm">Çıkış</button>
+      </header>
+
+      <main>
+        <!-- AKIŞ (FEED) & HİKAYELER -->
+        <div id="tab-feed">
+          <div class="stories">
+            <div class="story"><div class="story-ring">+</div><span>Sen</span></div>
+            <div class="story"><div class="story-ring">A</div><span>ali</span></div>
+            <div class="story"><div class="story-ring">E</div><span>ece</span></div>
+          </div>
+          <div class="post">
+            <div class="post-header">@halil</div>
+            <div class="post-media">İlk fotoğraf / video buraya gelecek</div>
+            <div class="post-actions">
+              <span>Beğen</span>
+              <span>Yorum</span>
+              <span>Paylaş</span>
+            </div>
+            <div class="post-caption"><strong>@halil</strong> HALIX v0.1.0 yayında.</div>
+          </div>
+        </div>
+
+        <!-- PAYLAŞIM (UPLOAD) -->
+        <div id="tab-upload" class="hidden" style="padding:16px;">
+          <h3 style="margin-bottom:12px;">Yeni Gönderi / Hikaye</h3>
+          <input type="file" accept="image/*,video/*" />
+          <input type="text" placeholder="Açıklama yaz..." />
+          <button class="btn-primary">Paylaş</button>
+        </div>
+
+        <!-- MESAJLAR (DM) -->
+        <div id="tab-messages" class="hidden">
+          <div class="chat-list">
+            <div class="chat-item">
+              <strong>@ali</strong>
+              <span>Selam, uygulama çok temiz olmuş!</span>
+            </div>
+            <div class="chat-item">
+              <strong>@ece</strong>
+              <span>Yeni hikaye özelliği ne zaman geliyor?</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROFİL -->
+        <div id="tab-profile" class="hidden" style="padding:20px; text-align:center;">
+          <div class="story-ring" style="width:76px; height:76px; margin:0 auto 12px; font-size:24px;" id="profile-avatar">H</div>
+          <h2 id="profile-username">@halil</h2>
+          <p style="color:var(--muted); margin-top:6px; font-size:14px;">HALIX kullanıcısı</p>
+        </div>
+      </main>
+
+      <nav>
+        <button class="active" data-tab="feed">Akış</button>
+        <button data-tab="upload">Paylaş</button>
+        <button data-tab="messages">Mesajlar</button>
+        <button data-tab="profile">Profil</button>
+      </nav>
+    </section>
+  </div>
+
+  <!-- Supabase JS (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // 1. Supabase bağlantısını buraya gir (şu an boşsa yerel test modu çalışır)
+    const SUPABASE_URL = "";
+    const SUPABASE_ANON_KEY = "";
+    const supabaseClient = (SUPABASE_URL && SUPABASE_ANON_KEY)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    let isRegister = false;
+    const authScreen = document.getElementById("auth-screen");
+    const appScreen = document.getElementById("app-screen");
+    const authMsg = document.getElementById("auth-msg");
+
+    // Giriş / Kayıt modu değiştirme
+    document.getElementById("switch-btn").onclick = () => {
+      isRegister = !isRegister;
+      document.getElementById("auth-submit").textContent = isRegister ? "Kayıt Ol" : "Giriş Yap";
+      document.getElementById("auth-subtitle").textContent = isRegister
+        ? "Yeni bir kullanıcı adı ve şifre belirle"
+        : "Hesabına kullanıcı adı ve şifre ile giriş yap";
+      document.getElementById("switch-text").textContent = isRegister ? "Zaten hesabın var mı?" : "Hesabın yok mu?";
+      document.getElementById("switch-btn").textContent = isRegister ? "Giriş Yap" : "Kayıt Ol";
+      authMsg.textContent = "";
+    };
+
+    // Kullanıcı adını dahili e-posta formatına çevir (Supabase Auth için)
+    function toInternalEmail(username) {
+      return `${username.trim().toLowerCase()}@halix.app`;
+    }
+
+    function openApp(username) {
+      authScreen.classList.add("hidden");
+      appScreen.classList.remove("hidden");
+      document.getElementById("profile-username").textContent = `@${username}`;
+      document.getElementById("profile-avatar").textContent = username[0].toUpperCase();
+    }
+
+    // Giriş / Kayıt işlemi
+    document.getElementById("auth-submit").onclick = async () => {
+      const username = document.getElementById("username").value.trim().toLowerCase();
+      const password = document.getElementById("password").value;
+      authMsg.textContent = "";
+
+      if (username.length < 3 || password.length < 6) {
+        authMsg.textContent = "Kullanıcı adı en az 3, şifre en az 6 karakter olmalı.";
+        return;
+      }
+
+      if (!supabaseClient) {
+        // Supabase anahtarı girilmeden arayüzü test etmek için
+        openApp(username);
+        return;
+      }
+
+      const email = toInternalEmail(username);
+      if (isRegister) {
+        const { data, error } = await supabaseClient.auth.signUp({ email, password });
+        if (error) { authMsg.textContent = error.message; return; }
+        if (data.user) {
+          await supabaseClient.from("profiles").insert({ id: data.user.id, username });
+        }
+        openApp(username);
+      } else {
+        const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) { authMsg.textContent = "Kullanıcı adı veya şifre hatalı."; return; }
+        openApp(username);
+      }
+    };
+
+    // Çıkış
+    document.getElementById("logout-btn").onclick = async () => {
+      if (supabaseClient) await supabaseClient.auth.signOut();
+      appScreen.classList.add("hidden");
+      authScreen.classList.remove("hidden");
+    };
+
+    // Alt Menü Sekme Geçişleri
+    document.querySelectorAll("nav button").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll("nav button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        ["feed", "upload", "messages", "profile"].forEach((t) => {
+          document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== target);
+        });
+      };
+    });
+  </script>
+</body>
+</html>
